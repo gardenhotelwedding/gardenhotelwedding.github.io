@@ -121,8 +121,11 @@ img{-webkit-touch-callout:none;pointer-events:none;-webkit-user-select:none;user
 /* VIEWER */
 .viewer{position:fixed;inset:0;z-index:50;background:#0d0b0a;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .viewer.open{display:block}
-.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:0 0;will-change:transform}
+.stage{position:absolute;inset:0;overflow:hidden}
+/* 사진 3장(이전·지금·다음)을 가로로 이어 붙이고, 손가락을 따라 통째로 민다 — 아이폰 사진 앱처럼 */
+.track{position:absolute;top:0;bottom:0;left:0;display:flex;gap:24px;will-change:transform}
+.slide{flex:0 0 100vw;height:100%;display:flex;align-items:center;justify-content:center}
+.slide img{max-width:100%;max-height:100%;object-fit:contain}
 .vbar{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;color:#fff;z-index:2}
 .vbar.top{top:0;padding-top:calc(env(safe-area-inset-top) + 10px);background:linear-gradient(rgba(0,0,0,.55),transparent)}
 .vbar.bot{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.6));justify-content:center;gap:12px}
@@ -180,7 +183,7 @@ img{-webkit-touch-callout:none;pointer-events:none;-webkit-user-select:none;user
 </footer>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="사진 보기">
-  <div class="stage" id="stage"><img id="vimg" alt=""></div>
+  <div class="stage" id="stage"><div class="track" id="track"><div class="slide"><img alt=""></div><div class="slide"><img alt=""></div><div class="slide"><img alt=""></div></div></div>
   <div class="vbar top"><span class="count" id="count"></span><button class="icon" id="close" aria-label="닫기">✕</button></div>
   <button class="nav prev" id="prev" aria-label="이전 사진">‹</button>
   <button class="nav next" id="next" aria-label="다음 사진">›</button>
@@ -326,20 +329,39 @@ function bubbles(photos) {
 })();
 
 /* ---------- 뷰어: 스와이프 · (가족만) 확대 · 원본 저장 ---------- */
-const V = document.getElementById('viewer'), img = document.getElementById('vimg'), stage = document.getElementById('stage');
-let cur = 0, z = {s:1, x:0, y:0};
-
-function apply() { img.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.s})`; }
-function reset() { z = {s:1, x:0, y:0}; img.style.transition = 'none'; apply(); }
+const V = document.getElementById('viewer'), stage = document.getElementById('stage'), track = document.getElementById('track');
+const slides = [...track.children].map(d => d.firstChild);   // 이전 · 지금 · 다음
+const GAP = 24, EASE = 'cubic-bezier(.25,.9,.3,1)';           // 처음엔 빠르게, 끝에서 살며시 멈춤
+let cur = 0, moving = false;
+const step = () => stage.clientWidth + GAP;
+function setX(x, y = 0, ms = 0) {
+  track.style.transition = ms ? `transform ${ms}ms ${EASE}` : 'none';
+  track.style.transform = `translate3d(${x - step()}px,${y}px,0)`;
+  V.style.backgroundColor = `rgba(13,11,10,${1 - Math.min(Math.abs(y) / 400, .6)})`;   // 아래로 끌면 배경이 옅어짐
+}
+function fill(el, p) {
+  if (el._p === p) return; el._p = p;
+  el.src = `photos/t/${p.id}.jpg`;                          // 바로 보이게 썸네일 먼저
+  const hi = new Image(); hi.src = `photos/m/${p.id}.jpg`;
+  hi.onload = () => { if (el._p === p) el.src = hi.src; };
+}
 function show(i) {
   cur = (i + list.length) % list.length;
-  const p = list[cur];
-  reset();
-  img.src = `photos/t/${p.id}.jpg`;                        // 바로 보이게 썸네일 먼저
-  const hi = new Image(); hi.src = `photos/m/${p.id}.jpg`;
-  hi.onload = () => { if (list[cur] === p) img.src = hi.src; };
+  [-1, 0, 1].forEach((d, k) => fill(slides[k], list[(cur + d + list.length) % list.length]));
+  setX(0);
   document.getElementById('count').textContent = `${cur + 1} / ${list.length}`;
-  [list[cur + 1], list[cur - 1]].forEach(n => { if (n) new Image().src = `photos/m/${n.id}.jpg`; });
+  [list[cur + 2], list[cur - 2]].forEach(n => { if (n) new Image().src = `photos/m/${n.id}.jpg`; });
+}
+// 옆 사진으로 부드럽게 밀려 간 뒤, 3장을 다시 채운다
+function go(dir, ms = 380) {
+  if (moving) return; moving = true;
+  setX(-dir * step(), 0, ms);
+  setTimeout(() => {
+    // 가운데 칸에 이미 떠 있는 옆 사진을 그대로 옮겨 깜빡임 없이 이어 간다
+    const k = dir > 0 ? 2 : 0, el = slides[k], mid = slides[1];
+    mid._p = el._p; mid.src = el.src;
+    moving = false; show(cur + dir);
+  }, ms);
 }
 /* 가족 비밀번호: 맞으면 원본 폴더 이름을 만들고, 이 기기에 기억한다 */
 const fnv = t => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(t)) h = Math.imul(h ^ b, 0x01000193) >>> 0; return h.toString(16).padStart(8, '0'); };
@@ -368,39 +390,50 @@ document.getElementById('pinForm').onsubmit = e => {
 };
 
 function openViewer(i) { V.classList.add('open'); document.body.style.overflow = 'hidden'; history.pushState({v:1}, ''); show(i); }
-function closeViewer() { V.classList.remove('open'); document.body.style.overflow = ''; }
+function closeViewer() { V.classList.remove('open'); V.style.backgroundColor = ''; document.body.style.overflow = ''; }
 document.getElementById('close').onclick = () => history.back();
 window.addEventListener('popstate', () => { if (V.classList.contains('open')) closeViewer(); });
-document.getElementById('prev').onclick = () => show(cur - 1);
-document.getElementById('next').onclick = () => show(cur + 1);
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
 addEventListener('keydown', e => {
   if (!V.classList.contains('open')) return;
-  if (e.key === 'ArrowLeft') show(cur - 1);
-  if (e.key === 'ArrowRight') show(cur + 1);
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
   if (e.key === 'Escape') history.back();
 });
 
 // 넘기기만: 좌우로 밀면 이전/다음, 아래로 밀면 닫기. 확대는 누구에게도 허용하지 않는다.
+// 사진이 손가락을 그대로 따라오고, 놓으면 밀던 속도대로 옆 사진까지 부드럽게 미끄러진다.
 let g = null;
 stage.addEventListener('pointerdown', e => {
-  if (!e.isPrimary) { g = null; return; }                  // 두 번째 손가락이 닿으면 동작 취소
-  stage.setPointerCapture(e.pointerId); img.style.transition = 'none';
-  g = {x:e.clientX, y:e.clientY};
+  if (!e.isPrimary || moving) { g = null; return; }          // 두 번째 손가락이 닿으면 동작 취소
+  stage.setPointerCapture(e.pointerId);
+  g = {x:e.clientX, y:e.clientY, axis:null, vx:0, lx:e.clientX, lt:e.timeStamp};
 });
 stage.addEventListener('pointermove', e => {
   if (!g || !e.isPrimary) return;
   const dx = e.clientX - g.x, dy = e.clientY - g.y;
-  z.x = dx; z.y = Math.abs(dy) > Math.abs(dx) ? dy * .6 : 0; apply();
+  if (!g.axis && Math.hypot(dx, dy) > 8) g.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+  const dt = e.timeStamp - g.lt;
+  if (dt > 0) { g.vx = .8 * ((e.clientX - g.lx) / dt) + .2 * g.vx; g.lx = e.clientX; g.lt = e.timeStamp; }
+  if (g.axis === 'x') setX(dx);
+  else if (g.axis === 'y') setX(0, Math.max(dy, 0) * .8 + Math.min(dy, 0) * .2);
 });
 function up(e) {
-  if (!e.isPrimary) return;
-  img.style.transition = 'transform .2s';
-  if (g) {
-    const dx = e.clientX - g.x, dy = e.clientY - g.y;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { g = null; return show(cur + (dx < 0 ? 1 : -1)); }
-    if (dy > 110 && Math.abs(dy) > Math.abs(dx)) { g = null; return history.back(); }
+  if (!e.isPrimary || !g) return;
+  const dx = e.clientX - g.x, dy = e.clientY - g.y, w = step(), axis = g.axis, vx = e.timeStamp - g.lt > 80 ? 0 : g.vx;
+  g = null;
+  if (axis === 'x') {
+    const dir = dx < 0 ? 1 : -1;
+    if (Math.abs(dx) > w * .4 || (Math.abs(vx) > .35 && Math.sign(vx) === -dir && Math.abs(dx) > 20)) {
+      // 남은 거리를 밀던 속도에 맞춰 — 빠르게 튕기면 빨리, 천천히 밀면 천천히
+      const rest = w - Math.abs(dx), ms = Math.round(Math.min(420, Math.max(200, rest / Math.max(Math.abs(vx), .9) * 1.6)));
+      return go(dir, ms);
+    }
+    return setX(0, 0, 320);                                   // 덜 밀었으면 제자리로 되돌아옴
   }
-  z.x = z.y = 0; apply(); g = null;
+  if (axis === 'y' && dy > 110) return history.back();
+  setX(0, 0, 280);
 }
 stage.addEventListener('pointerup', up);
 // 브라우저 자체 확대(두 손가락 벌리기 · 두 번 탭)도 사진 보기 중에는 막는다
