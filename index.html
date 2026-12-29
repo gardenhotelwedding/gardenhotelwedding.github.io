@@ -200,6 +200,16 @@ img{-webkit-touch-callout:none;pointer-events:none;-webkit-user-select:none;user
 </div>
 
 <script>
+// 열면 항상 표지부터: 주소 끝 #thanks 같은 표시나 이전에 보던 위치로 건너뛰지 않게 한다
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+scrollTo(0, 0);
+addEventListener('pageshow', e => { if (!e.persisted) scrollTo(0, 0); });
+// SCROLL · VIEW GALLERY: 주소에 #을 남기지 않고 부드럽게 내려간다 (그 주소가 공유돼도 표지부터 보이게)
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = document.querySelector(a.getAttribute('href'));
+  if (t) { e.preventDefault(); t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+}));
 const CH = [
   ['snap','The Wedding Snap'],
   ['iphone','iPhone Snap'],
