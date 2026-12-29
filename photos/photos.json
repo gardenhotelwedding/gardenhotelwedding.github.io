@@ -259,13 +259,6 @@
   "hero": false
  },
  {
-  "id": "img-8183",
-  "w": 1495,
-  "h": 2048,
-  "chapter": "iphone",
-  "hero": false
- },
- {
   "id": "img-8171",
   "w": 1536,
   "h": 2048,
@@ -280,17 +273,17 @@
   "hero": false
  },
  {
-  "id": "img-8162",
-  "w": 1536,
-  "h": 2048,
-  "chapter": "iphone",
-  "hero": false
- },
- {
   "id": "p20260408-095752458",
   "w": 3024,
   "h": 4032,
   "chapter": "iphone",
+  "hero": false
+ },
+ {
+  "id": "pre-pre-19",
+  "w": 5472,
+  "h": 3648,
+  "chapter": "pre",
   "hero": false
  },
  {
@@ -337,13 +330,6 @@
  },
  {
   "id": "pre-pre-08",
-  "w": 5472,
-  "h": 3648,
-  "chapter": "pre",
-  "hero": false
- },
- {
-  "id": "pre-pre-18",
   "w": 5472,
   "h": 3648,
   "chapter": "pre",
@@ -409,13 +395,6 @@
   "id": "pre-pre-17",
   "w": 4095,
   "h": 2730,
-  "chapter": "pre",
-  "hero": false
- },
- {
-  "id": "pre-pre-19",
-  "w": 5472,
-  "h": 3648,
   "chapter": "pre",
   "hero": false
  }
