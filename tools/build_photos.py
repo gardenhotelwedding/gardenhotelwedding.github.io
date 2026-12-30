@@ -34,7 +34,8 @@ IPHONE = [  # 식순대로: 원판 → 신부대기실 → 축가 → 인사·�
 ]
 CHAPTERS = {**{k: 'snap' for k in SNAP}, **{k: 'iphone' for k in IPHONE}}
 # 웨딩촬영: 소파 투샷(pre-19)을 맨 앞에, 나머지는 비슷한 장면끼리 붙여 둔다
-PRE = ['pre-19', 'pre-01', 'pre-02', 'pre-03', 'pre-04', 'pre-05', 'pre-06', 'pre-08', 'pre-09', 'pre-10',
+# (화장대 거울 컷 pre-08 바로 뒤에 표정이 다른 이어지는 컷 pre-20 — 대화창으로 받은 2000px본)
+PRE = ['pre-19', 'pre-01', 'pre-02', 'pre-03', 'pre-04', 'pre-05', 'pre-06', 'pre-08', 'pre-20', 'pre-09', 'pre-10',
        'pre-11', 'pre-12', 'pre-13', 'pre-14', 'pre-15', 'pre-16', 'pre-17']
 ORDER = SNAP + IPHONE + ['PRE_' + k for k in PRE]
 HERO = 'MAIN_hero'  # 대화창으로 받은 사진(1536px). 원본을 받으면 교체
