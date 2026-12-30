@@ -6,3 +6,4 @@
 - 챕터 지정: `tools/build_photos.py`의 `CHAPTERS`
 - 원본(`photos/full`)은 재압축 없이 위치정보 등 메타데이터만 제거해 올린다.
 - 단체 사진(IMG_4887)은 `tools/blur_guests.py`로 하객을 흐린 뒤 넣는다. 원본은 비공개 저장소에만 둔다.
+- 조회수: GoatCounter `mobile-thanks` (화면엔 표시 안 함). 숫자는 `curl -s "https://mobile-thanks.goatcounter.com/api/v0/stats/total?start=2026-12-30T00:00:00Z&end=<오늘>T23:59:59Z" -H "Content-Type: application/json"` 의 `total` — API 키는 세션 환경의 네트워크 비밀값으로만 둔다
