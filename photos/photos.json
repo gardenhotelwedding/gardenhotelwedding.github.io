@@ -308,6 +308,13 @@
   "hero": false
  },
  {
+  "id": "pre-pre-15",
+  "w": 3648,
+  "h": 5472,
+  "chapter": "pre",
+  "hero": false
+ },
+ {
   "id": "pre-pre-04",
   "w": 3648,
   "h": 5472,
@@ -364,20 +371,6 @@
   "hero": false
  },
  {
-  "id": "pre-pre-12",
-  "w": 3648,
-  "h": 5472,
-  "chapter": "pre",
-  "hero": false
- },
- {
-  "id": "pre-pre-13",
-  "w": 3648,
-  "h": 5472,
-  "chapter": "pre",
-  "hero": false
- },
- {
   "id": "pre-pre-14",
   "w": 3648,
   "h": 5472,
@@ -385,7 +378,7 @@
   "hero": false
  },
  {
-  "id": "pre-pre-15",
+  "id": "pre-pre-12",
   "w": 3648,
   "h": 5472,
   "chapter": "pre",
@@ -393,6 +386,13 @@
  },
  {
   "id": "pre-pre-16",
+  "w": 3648,
+  "h": 5472,
+  "chapter": "pre",
+  "hero": false
+ },
+ {
+  "id": "pre-pre-13",
   "w": 3648,
   "h": 5472,
   "chapter": "pre",
