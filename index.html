@@ -205,6 +205,19 @@ img{-webkit-touch-callout:none;pointer-events:none;-webkit-user-select:none;user
 <script>
 // 열면 항상 표지부터: 주소 끝 #thanks 같은 표시나 이전에 보던 위치로 건너뛰지 않게 한다
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// 조회수 구분 (화면에는 안 보임): 내 기기 /me · 처음 온 사람 / · 같은 사람이 다시 본 것 /again-2, /again-3 …
+// 내 기기 표시는 주소 끝에 #me 를 붙여 한 번 열면 그 브라우저에 기억된다 (#notme 로 해제)
+(() => {
+  let path = '/';
+  try {
+    if (location.hash === '#me') localStorage.setItem('ghw-me', '1');
+    if (location.hash === '#notme') localStorage.removeItem('ghw-me');
+    const n = (parseInt(localStorage.getItem('ghw-views'), 10) || 0) + 1;   // 이 브라우저에서 몇 번째로 연 것인지
+    localStorage.setItem('ghw-views', String(n));
+    path = localStorage.getItem('ghw-me') ? '/me' : n > 1 ? '/again-' + n : '/';
+  } catch (e) {}
+  window.goatcounter = {path};
+})();
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 scrollTo(0, 0);
 addEventListener('pageshow', e => { if (!e.persisted) scrollTo(0, 0); });
